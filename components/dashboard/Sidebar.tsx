@@ -77,6 +77,7 @@ const mainNav: NavItem[] = [
    { label: "Course Certificate",          href: "/admin/dashboard/master/Certificate-template-builder" }, 
    { label: "Exam Certificate",          href: "/admin/dashboard/master/grade-wise-certificate" },
     { label: "Grades",          href: "/admin/dashboard/master/grade" },
+        { label: "Subscription Master",          href: "/admin/dashboard/master/subscription-master" },
 
 
     ],
@@ -86,12 +87,17 @@ const mainNav: NavItem[] = [
     icon: <BarChart2 size={15} strokeWidth={1.8} />,
     href: "/admin/dashboard/code-scoop",
   },
-  // {
-  //   label: "Certification",
-  //   icon: <Award size={15} strokeWidth={1.8} />,
-  //   href: "/dashboard/certification",
-  //   badge: 7,
-  // },
+  {
+  label: "Mock Test Master",
+  icon: <ClipboardList size={15} strokeWidth={1.8} />,
+  href: "/admin/dashboard/mock-test",
+},
+  {
+    label: "Web Side Card",
+    icon: <Award size={15} strokeWidth={1.8} />,
+    href: "/admin/dashboard/webside-cards",
+    badge: 7,
+  },
   // {
   //   label: "Timeline Scheduler",
   //   icon: <Calendar size={15} strokeWidth={1.8} />,

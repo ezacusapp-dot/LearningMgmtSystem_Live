@@ -133,7 +133,7 @@ enum ExamInputMode {
 // ============================================================
 
 model School {
-  id           String            @id @default(cuid())
+  id           String             @id @default(cuid())
   name         String             @unique
   adminName    String
   adminEmail   String             @unique
@@ -141,7 +141,7 @@ model School {
   address      String
   region       String
   state        String
-  students     Int                @default(0)   // ⚠️ see note below
+  students     Int                @default(0) // ⚠️ see note below
   active       Boolean            @default(true)
   subscription SubscriptionStatus @default(trial)
   performance  Int                @default(0)
@@ -150,10 +150,12 @@ model School {
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
-  studentRecords Student[]   // 👈 NEW — back-relation to actual students
+  studentRecords Student[] // 👈 NEW — back-relation to actual students
+  subscriptions  SchoolSubscription[]
 
   @@map("schools")
 }
+
 model CourseLevel {
   id        String   @id @default(cuid())
   name      String   @unique
@@ -185,7 +187,7 @@ model CourseDurationType {
 }
 
 model ValidityPeriod {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String   @unique
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
@@ -196,7 +198,7 @@ model ValidityPeriod {
 }
 
 model Grade {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String   @unique
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
@@ -291,7 +293,7 @@ model CertificateTemplate {
 // ============================================================
 
 model User {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String
   email     String   @unique
   password  String
@@ -306,7 +308,7 @@ model User {
 }
 
 model Session {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
   token     String   @unique
   expiresAt DateTime
@@ -318,7 +320,7 @@ model Session {
 }
 
 model Courses {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   title       String
   description String?
 
@@ -357,7 +359,7 @@ model CourseGrade {
 }
 
 model Modules {
-  id          String      @id @default(cuid())
+  id          String     @id @default(cuid())
   courseId    String
   title       String
   type        ModuleType @default(LESSON)
@@ -380,7 +382,7 @@ model Modules {
 }
 
 model Lessons {
-  id          String       @id @default(cuid())
+  id          String      @id @default(cuid())
   moduleId    String
   title       String
   contentType ContentType
@@ -424,7 +426,7 @@ model Revision {
 }
 
 model RevisionContent {
-  id          String               @id @default(cuid())
+  id          String              @id @default(cuid())
   revisionId  String
   contentType RevisionContentType
   fileUrl     String
@@ -439,7 +441,7 @@ model RevisionContent {
 }
 
 model Quiz {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   moduleId     String   @unique
   passingMarks Int
   totalMarks   Int
@@ -483,7 +485,7 @@ model Question {
 }
 
 model Option {
-  id         String    @id @default(cuid())
+  id         String  @id @default(cuid())
   questionId String
   text       String
   isCorrect  Boolean
@@ -512,7 +514,7 @@ model Student {
   firstName     String
   middleName    String?
   lastName      String
-  age           Int  @default(0)
+  age           Int      @default(0)
   studentEmail  String?
   studentMobile String?
   username      String   @unique
@@ -526,27 +528,28 @@ model Student {
   address       String?
   role          UserRole @default(STUDENT)
   createdAt     DateTime @default(now())
-  schoolId String?
-  school   School? @relation(  fields: [schoolId], references: [id], onDelete: Cascade )
- // 👈 NEW
+  schoolId      String?
+  school        School?  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  // 👈 NEW
 
-  enrollments    StudentCourseEnrollment[]
-  moduleProgress StudentModuleProgress[]
-  lessonProgress StudentLessonProgress[]
-  quizAttempts   StudentQuizAttempt[]
-  certificates   Certificate[]
+  enrollments      StudentCourseEnrollment[]
+  moduleProgress   StudentModuleProgress[]
+  lessonProgress   StudentLessonProgress[]
+  quizAttempts     StudentQuizAttempt[]
+  certificates     Certificate[]
   examAttempts     ExamAttempt[]
   examCertificates ExamCertificate[]
 
-@@index([schoolId])
+  @@index([schoolId])
   @@map("students")
 }
+
 // ============================================================
 // STUDENT — ENROLLMENT & PROGRESS
 // ============================================================
 
 model StudentCourseEnrollment {
-  id         String     @id @default(cuid())
+  id         String    @id @default(cuid())
   studentId  Int
   courseId   String
   isActive   Boolean   @default(true)
@@ -648,13 +651,13 @@ model StudentQuizAnswer {
 // ============================================================
 
 model ExamSectionTemplate {
-  id          String    @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
-  description String?   @db.Text
-  isActive    Boolean   @default(true)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
   createdBy   String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   sections ExamSectionTemplateItem[]
 
@@ -703,22 +706,24 @@ model Exam {
   startDate DateTime?
   endDate   DateTime?
 
-  course    Courses?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
-  sections  ExamSection[]
-  blueprint ExamBlueprintRule[] 
-  questions ExamQuestion[]
-  attempts  ExamAttempt[]
-examCertificates ExamCertificate[] 
+  course           Courses?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  sections         ExamSection[]
+  blueprint        ExamBlueprintRule[]
+  questions        ExamQuestion[]
+  attempts         ExamAttempt[]
+  examCertificates ExamCertificate[]
+
   @@index([courseId])
   @@index([examType])
   @@index([status])
   @@map("exams")
 }
+
 model ExamBlueprintRule {
   id           String           @id @default(cuid())
   examId       String
   questionType ExamQuestionType
-  marks        Int              // marks of this type in EACH student's paper
+  marks        Int // marks of this type in EACH student's paper
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
@@ -727,7 +732,6 @@ model ExamBlueprintRule {
   @@unique([examId, questionType])
   @@map("exam_blueprint_rules")
 }
-
 
 model ExamSection {
   id           String            @id @default(cuid())
@@ -766,7 +770,7 @@ model ExamQuestion {
   bloomLevel       ExamBloomLevel?
   questionType     ExamQuestionType?
   order            Int
-  isArchived       Boolean           @default(false)   // <-- ADD
+  isArchived       Boolean           @default(false) // <-- ADD
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
@@ -774,15 +778,14 @@ model ExamQuestion {
   section          ExamSection?          @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   options          ExamOption[]
   answers          ExamAttemptAnswer[]
-  attemptQuestions ExamAttemptQuestion[]               // <-- ADD
+  attemptQuestions ExamAttemptQuestion[] // <-- ADD
 
   // @@unique([examId, order])   <-- DELETE this line
-  @@index([examId, order])                             // <-- ADD
+  @@index([examId, order]) // <-- ADD
   @@index([examId])
   @@index([sectionId])
   @@map("exam_questions")
 }
-
 
 model ExamOption {
   id         String        @id @default(cuid())
@@ -811,9 +814,9 @@ model ExamAttempt {
   examId      String
   userId      String?
   studentId   Int?
-  score       Int       @default(0)        // <-- CHANGED (was: Int)
+  score       Int       @default(0) // <-- CHANGED (was: Int)
   percentage  Float?
-  isPassed    Boolean   @default(false)    // <-- CHANGED (was: Boolean)
+  isPassed    Boolean   @default(false) // <-- CHANGED (was: Boolean)
   timeTaken   Int?
   startedAt   DateTime?
   completedAt DateTime?
@@ -826,7 +829,7 @@ model ExamAttempt {
   sectionScores   ExamSectionScore[]
   certificate     Certificate?
   examCertificate ExamCertificate?
-  questions       ExamAttemptQuestion[]      // <-- ADD
+  questions       ExamAttemptQuestion[] // <-- ADD
 
   @@index([examId])
   @@index([userId])
@@ -848,6 +851,7 @@ model ExamAttemptQuestion {
   @@index([questionId])
   @@map("exam_attempt_questions")
 }
+
 model ExamAttemptAnswer {
   id         String   @id @default(cuid())
   attemptId  String
@@ -891,8 +895,8 @@ enum CertificateStatus {
 }
 
 model Certificate {
-  id                String            @id @default(cuid())
-  certificateNumber String            @unique
+  id                String @id @default(cuid())
+  certificateNumber String @unique
 
   score      Int
   percentage Float
@@ -934,24 +938,26 @@ model Certificate {
   @@index([templateId])
   @@map("certificates")
 }
+
 model AchievementCertificate {
-  id              String   @id @default(cuid())
-  certificateName String   @db.VarChar(150)
-  designation     String   @db.VarChar(150)
-  colorCode       String   @db.VarChar(7) 
-  percentFrom     Float    
-  percentTo       Float
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  examCertificates ExamCertificate[] 
+  id               String            @id @default(cuid())
+  certificateName  String            @db.VarChar(150)
+  designation      String            @db.VarChar(150)
+  colorCode        String            @db.VarChar(7)
+  percentFrom      Float
+  percentTo        Float
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  examCertificates ExamCertificate[]
 
   @@unique([certificateName])
   @@index([percentFrom, percentTo])
   @@map("achievement_certificates")
 }
+
 model ExamCertificate {
-  id                String   @id @default(cuid())
-  certificateNumber String   @unique
+  id                String @id @default(cuid())
+  certificateNumber String @unique
 
   score      Int
   percentage Float
@@ -987,12 +993,11 @@ model ExamCertificate {
   @@map("exam_certificates")
 }
 
-
 enum CodeScoopEdition {
-  LEARN      // Grades 1–2
-  DISCOVER   // Grades 3–4
-  CREATE     // Grades 5–6
-  INNOVATE   // Grades 7–8
+  LEARN // Grades 1–2
+  DISCOVER // Grades 3–4
+  CREATE // Grades 5–6
+  INNOVATE // Grades 7–8
 }
 
 enum CodeScoopPaymentStatus {
@@ -1001,33 +1006,135 @@ enum CodeScoopPaymentStatus {
 }
 
 model CodeScoop {
-  id              String          @id @default(cuid())
-  orderNumber     String          @unique            // e.g. CS-20261113-AB12
+  id          String @id @default(cuid())
+  orderNumber String @unique // e.g. CS-20261113-AB12
 
   // Parent / Guardian Details
-  parentName      String
-  email           String
-  mobile          String
+  parentName String
+  email      String
+  mobile     String
 
   // Subscription Preferences
-  edition         CodeScoopEdition                          // Student's Grade
-  durationMonths  Int                                // 6 or 12
+  edition        CodeScoopEdition // Student's Grade
+  durationMonths Int // 6 or 12
 
   // Delivery (printed editions) – optional
   deliveryPin     String?
-  deliveryAddress String?         @db.Text
+  deliveryAddress String? @db.Text
 
-  consent         Boolean
-  consentAt       DateTime
-  paymentStatus   CodeScoopPaymentStatus @default(UNPAID)
-  paidAt          DateTime?
+  consent       Boolean
+  consentAt     DateTime
+  paymentStatus CodeScoopPaymentStatus @default(UNPAID)
+  paidAt        DateTime?
 
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([email])
   @@index([mobile])
   @@index([paymentStatus])
   @@index([createdAt])
   @@map("code_scoop")
+}
+
+enum DiscountType {
+  NONE
+  PERCENT
+  FLAT
+}
+
+model SubscriptionPlan {
+  id            String       @id @default(cuid())
+  name          String       @unique
+  minStudents   Int
+  maxStudents   Int
+  price         Float
+  discountType  DiscountType @default(NONE)
+  discountValue Float        @default(0)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([minStudents, maxStudents])
+  @@index([isActive])
+  @@map("subscription_plans")
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+}
+
+model SchoolSubscription {
+  id String @id @default(cuid())
+
+  schoolId String
+  // Change "School" to your actual school model name (and its id type if needed).
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  startDate DateTime
+  endDate   DateTime
+  remark    String?
+
+  // [{ "grade": "1st", "quantity": 40 }, ...]
+  grades        Json
+  totalStudents Int
+
+  // ── Price snapshot (editing a plan later never changes old subscriptions) ──
+  planId         String?
+  planName       String?
+  unitPrice      Float
+  subtotal       Float
+  discountType   DiscountType @default(NONE)
+  discountValue  Float        @default(0)
+  discountAmount Float        @default(0)
+  finalAmount    Float
+
+  // ── Payment ──
+  paymentMode   String // "online" | "offline"
+  paymentStatus PaymentStatus @default(PENDING)
+  chequeNumber  String?
+  paidAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId])
+  @@index([paymentStatus])
+  @@map("school_subscriptions")
+}
+model MockQuestion {
+  id      String   @id @default(cuid())
+  slot    Int      @unique // 1-20, decides the section
+  text    String
+  options Json     // ["A","B","C","D"]
+  answer  Int?     // 0-3, null for interest questions
+  updatedAt DateTime @updatedAt
+}
+
+model MockAttempt {
+  id          String   @id @default(cuid())
+  studentName String
+  grade       Int
+  answers     Json
+  result      Json
+  createdAt   DateTime @default(now())
+}
+
+model HeroCard {
+  id        String   @id @default(cuid())
+  tab       String
+  title     String
+  level     String   @default("")
+  text      String
+  imageData Bytes
+  imageType String
+  bg        String   @default("#ffffff")
+  fg        String   @default("#49205E")
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("hero_cards")
 }
