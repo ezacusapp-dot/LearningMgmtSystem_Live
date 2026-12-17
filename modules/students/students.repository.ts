@@ -1,36 +1,47 @@
-
+// modules/students/students.repository.ts
+// DATABASE ONLY. This file must contain Prisma queries, not controller code.
 import { prisma } from "@/lib/prisma";
 
-// Small, reusable select so every read includes the linked school's
-// id + name without pulling the whole School row.
+// Every read includes the school (id + name) and the student's single
+// (latest) course enrollment.
 const withSchool = {
-  school: {
-    select: { id: true, name: true },
+  school: { select: { id: true, name: true } },
+  enrollments: {
+    orderBy: { enrolledAt: "desc" as const },
+    take: 1,
+    select: { course: { select: { id: true, title: true } } },
   },
 };
 
-/* ═══════════════════════════════════════
-   SCHOOL LOOKUP (used to validate schoolId)
-═══════════════════════════════════════ */
-export const findSchoolByIdRepo = async (id: string) => {
-  return prisma.school.findUnique({
+/* ═══ SCHOOL LOOKUP ═══ */
+export const findSchoolByIdRepo = async (id: string) =>
+  prisma.school.findUnique({
     where: { id },
     select: { id: true, name: true, active: true },
   });
-};
 
-/* ═══════════════════════════════════════
-   CREATE  (student + school counter, atomic)
-═══════════════════════════════════════ */
+/* ═══ COURSE LOOKUP ═══ */
+export const findCourseByIdRepo = async (id: string) =>
+  prisma.courses.findUnique({
+    where: { id },
+    select: { id: true, title: true, status: true },
+  });
+
+/* ═══ CREATE (student + enrollment + school counter, atomic) ═══ */
 export const createStudentRepo = async (data: any) => {
+  const { courseId, ...studentData } = data;
+
   return prisma.$transaction(async (tx) => {
     const student = await tx.student.create({
-      data,
+      data: {
+        ...studentData,
+        enrollments: { create: { courseId } },
+      },
       include: withSchool,
     });
 
     await tx.school.update({
-      where: { id: data.schoolId },
+      where: { id: studentData.schoolId },
       data: { students: { increment: 1 } },
     });
 
@@ -38,78 +49,55 @@ export const createStudentRepo = async (data: any) => {
   });
 };
 
-/* ═══════════════════════════════════════
-   FIND BY ID
-═══════════════════════════════════════ */
-export const findStudentByIdRepo = async (id: number) => {
-  return prisma.student.findUnique({
-    where: { id },
-    include: withSchool,
-  });
-};
+/* ═══ FINDERS ═══ */
+export const findStudentByIdRepo = async (id: number) =>
+  prisma.student.findUnique({ where: { id }, include: withSchool });
 
-/* ═══════════════════════════════════════
-   FIND BY USERNAME
-═══════════════════════════════════════ */
-export const findStudentByUsernameRepo = async (username: string) => {
-  return prisma.student.findUnique({ where: { username } });
-};
+export const findStudentByUsernameRepo = async (username: string) =>
+  prisma.student.findUnique({ where: { username } });
 
-/* ═══════════════════════════════════════
-   FIND BY MOBILE  (kept for legacy use)
-═══════════════════════════════════════ */
-export const findStudentByMobileRepo = async (studentMobile: string) => {
-  return prisma.student.findFirst({ where: { studentMobile } });
-};
+export const findStudentByMobileRepo = async (studentMobile: string) =>
+  prisma.student.findFirst({ where: { studentMobile } });
 
-/* ═══════════════════════════════════════
-   FIND BY EMAIL
-═══════════════════════════════════════ */
-export const findStudentByEmailRepo = async (studentEmail: string) => {
-  return prisma.student.findFirst({ where: { studentEmail } });
-};
+export const findStudentByEmailRepo = async (studentEmail: string) =>
+  prisma.student.findFirst({ where: { studentEmail } });
 
-/* ═══════════════════════════════════════
-   GET LIST
-═══════════════════════════════════════ */
-export const getStudentRepo = async (
-  where: any,
-  skip: number,
-  limit: number
-) => {
-  return prisma.student.findMany({
+/* ═══ LIST + COUNT ═══ */
+export const getStudentRepo = async (where: any, skip: number, limit: number) =>
+  prisma.student.findMany({
     where,
     skip,
     take: limit,
     orderBy: { createdAt: "desc" },
     include: withSchool,
   });
-};
 
-/* ═══════════════════════════════════════
-   COUNT
-═══════════════════════════════════════ */
-export const countStudentRepo = async (where: any) => {
-  return prisma.student.count({ where });
-};
+export const countStudentRepo = async (where: any) => prisma.student.count({ where });
 
-/* ═══════════════════════════════════════
-   UPDATE  (moves school counters if school changed)
-═══════════════════════════════════════ */
+/* ═══ UPDATE (keeps ONE course + moves school counters if school changed) ═══ */
 export const updateStudentRepo = async (
   id: number,
   data: any,
   oldSchoolId?: string | null
 ) => {
-  return prisma.$transaction(async (tx) => {
-    const student = await tx.student.update({
-      where: { id },
-      data,
-      include: withSchool,
-    });
+  const { courseId, ...studentData } = data;
 
-    // Only move counters when the school actually changed
-    if (data.schoolId && data.schoolId !== oldSchoolId) {
+  return prisma.$transaction(async (tx) => {
+    await tx.student.update({ where: { id }, data: studentData });
+
+    if (courseId) {
+      // one course per student: drop any other enrollment, keep/create this one
+      await tx.studentCourseEnrollment.deleteMany({
+        where: { studentId: id, courseId: { not: courseId } },
+      });
+      await tx.studentCourseEnrollment.upsert({
+        where: { studentId_courseId: { studentId: id, courseId } },
+        update: { isActive: true },
+        create: { studentId: id, courseId },
+      });
+    }
+
+    if (studentData.schoolId && studentData.schoolId !== oldSchoolId) {
       if (oldSchoolId) {
         await tx.school.update({
           where: { id: oldSchoolId },
@@ -117,17 +105,18 @@ export const updateStudentRepo = async (
         });
       }
       await tx.school.update({
-        where: { id: data.schoolId },
+        where: { id: studentData.schoolId },
         data: { students: { increment: 1 } },
       });
     }
 
-    return student;
+    return tx.student.findUniqueOrThrow({ where: { id }, include: withSchool });
   });
 };
 
-export const deleteStudentRepo = async (id: number, schoolId?: string | null) => {
-  return prisma.$transaction(async (tx) => {
+/* ═══ DELETE ═══ */
+export const deleteStudentRepo = async (id: number, schoolId?: string | null) =>
+  prisma.$transaction(async (tx) => {
     await tx.student.delete({ where: { id } });
 
     if (schoolId) {
@@ -137,4 +126,3 @@ export const deleteStudentRepo = async (id: number, schoolId?: string | null) =>
       });
     }
   });
-};

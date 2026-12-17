@@ -1,78 +1,75 @@
-
 export interface Student {
-  id:            string;
-  firstName:     string;
-  middleName?:   string;
-  lastName:      string;
+  id: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
   age: number;
 
-  username:      string;
-  password:      string;          // hashed in production — kept plain for now
+  username: string;
+  password: string; // hashed
 
   studentEmail?: string;
-  studentMobile?: string;         // optional legacy field
+  studentMobile?: string;
 
-  parentMobile:  string;
-  parentEmail?:  string;
+  parentMobile: string;
+  parentEmail?: string;
 
-  // 👈 NEW — the school this student belongs to
-  schoolId?:     string;
+  schoolId?: string;
 
-  standard:      string;
-  batch?:        string;
+  standard: string;
+  courseId?: string; // the ONE course the student is enrolled in
+  course?: string; // course title (read-only, returned by the API)
 
-  status:        string;          // "Active" | "Inactive"
-  schoolYear:    string;
-  address?:      string;
+  status: string; // "Active" | "Inactive"
+  schoolYear: string;
+  address?: string;
 
-  createdAt:     Date;
+  createdAt: Date;
 }
 
 export interface CreateStudentDTO {
-  firstName:    string;
-  middleName?:  string;
-  lastName:     string;
-  age : number;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  age: number;
 
-  username:     string;
-  password:     string;
+  username: string;
+  password: string;
 
-  studentEmail?:  string;
-  studentMobile?: string;
+  studentEmail: string;
+  studentMobile: string;
 
-  parentMobile:  string;
-  parentEmail?:  string;
+  parentMobile: string;
+  parentEmail?: string;
 
-  // 👈 NEW — required when creating a student
-  schoolId:     string;
+  schoolId: string;
+  standard: string;
+  courseId: string; // required – exactly one course
 
-  standard:     string;
-  batch?:       string;
-  schoolYear:   string;
-  address?:     string;
+  schoolYear: string;
+  address: string;
+  status?: string;
 }
 
 export interface UpdateStudentDTO {
-  firstName?:   string;
-  middleName?:  string;
-  lastName?:    string;
-  age ?: number;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  age?: number;
 
-  username?:    string;
-  password?:    string;
+  username?: string;
+  password?: string;
 
-  studentEmail?:  string;
+  studentEmail?: string;
   studentMobile?: string;
 
-  parentMobile?:  string;
-  parentEmail?:   string;
+  parentMobile?: string;
+  parentEmail?: string;
 
-  // 👈 NEW — optional, only sent if the admin is moving the student to another school
-  schoolId?:    string;
-
-  standard?:    string;
-  batch?:       string;
-  status?:      string;
-  schoolYear?:  string;
-  address?:     string;
+  schoolId?: string;
+  standard?: string;
+  courseId?: string; // optional – replaces the current course
+  status?: string;
+  schoolYear?: string;
+  address?: string;
 }

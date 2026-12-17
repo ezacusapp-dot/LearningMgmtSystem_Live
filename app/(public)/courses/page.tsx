@@ -8,11 +8,13 @@ import {
   X, Tag, PlayCircle, ClipboardCheck, RefreshCw, Loader2, AlertCircle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import Link from 'next/link';
+import LearningPaths from '@/components/LearningPaths';
 
 // ─── API types (match GET /api/courses → courseInclude) ──────────────────────
 type ApiModuleType = 'LESSON' | 'REVISION' | 'QUIZ' | 'FINAL_QUIZ';
 
-interface ApiModule {
+interface ApiModule {e
   id: string;
   title: string;
   type: ApiModuleType;
@@ -212,6 +214,7 @@ export default function CoursesPage() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const [showPaths, setShowPaths] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
@@ -332,20 +335,28 @@ export default function CoursesPage() {
                 From Scratch to Advanced Web & App Development – Adaptive, Certified & Ranked.
               </motion.p>
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start"
-              >
-                <button className="px-6 sm:px-8 py-3 sm:py-4 bg-[#D9E254] text-[#49205E] font-bold rounded-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2">
-                  Explore Learning Paths
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-                <button className="px-6 sm:px-8 py-3 sm:py-4 bg-white/10 backdrop-blur-sm text-white font-bold rounded-xl border-2 border-white/30 hover:bg-white/20 transition-all flex items-center justify-center gap-2">
-                  <Play className="w-5 h-5" />
-                  Take Entry Mock Test
-                </button>
-              </motion.div>
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.2 }}
+  className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start"
+>
+  <button
+  onClick={() => setShowPaths((v) => !v)}
+  aria-expanded={showPaths}
+  aria-controls="learning-paths"
+  className="px-6 sm:px-8 py-3 sm:py-4 bg-[#D9E254] text-[#49205E] font-bold rounded-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2"
+>
+  Explore Learning Paths
+  <ChevronRight className={`w-5 h-5 transition-transform ${showPaths ? 'rotate-90' : ''}`} />
+</button>
+  <Link
+    href="/mock-test"
+    className="px-6 sm:px-8 py-3 sm:py-4 bg-white/10 backdrop-blur-sm text-white font-bold rounded-xl border-2 border-white/30 hover:bg-white/20 transition-all flex items-center justify-center gap-2"
+  >
+    <Play className="w-5 h-5" />
+    Take Entry Mock Test
+  </Link>
+</motion.div>
             </div>
 
             <motion.div
@@ -388,6 +399,12 @@ export default function CoursesPage() {
           </div>
         </div>
       </section>
+      <LearningPaths
+  open={showPaths}
+  onClose={() => setShowPaths(false)}
+  isDarkMode={isDarkMode}
+/>
+
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Filters */}

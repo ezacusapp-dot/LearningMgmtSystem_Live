@@ -32,6 +32,6 @@
     "**/*.mts",
     "**/*.ts",
     "**/*.tsx"
-  ],
+, "app/(public)/courses/LearningPaths"  ],
   "exclude": ["node_modules"]
 }
