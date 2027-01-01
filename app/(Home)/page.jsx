@@ -6,7 +6,7 @@ import { Sparkles, ShieldCheck, Bookmark, BarChart3, Users, Zap, Rocket, Chevron
 import HeroShowcase from "../../components/HeroShowcase";
 
 // ---------- New design: top bar and first screen ----------
-const NAV = [["Home", "home"], ["Courses", "courses"], ["Features", "features"], ["Contact Us", "contact"]];
+const NAV = [["Home", "home"], ["Courses", "courses"], ["Features", "features"],["Code Scoop", "/code-scoop"], ["Contact Us", "contact"]];
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 // ...everything else unchanged...
 // ---------- New design: booklet card ----------
@@ -99,11 +99,14 @@ const wrap = "mx-auto w-full max-w-6xl px-5";
 function FirstView() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const jump = (id) => {
+   const jump = (id) => {
     setOpen(false);
-    go(id);
+    if (id.startsWith("/")) {
+      router.push(id); // opens a page, such as /code-scoop
+    } else {
+      go(id); // scrolls to a section on this page
+    }
   };
-
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#49205E]/10 bg-[#faf6fd]/95 text-[#2b1238] backdrop-blur">
