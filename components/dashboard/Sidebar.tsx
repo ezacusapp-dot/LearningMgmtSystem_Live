@@ -98,12 +98,12 @@ const mainNav: NavItem[] = [
     href: "/admin/dashboard/webside-cards",
     badge: 7,
   },
-  // {
-  //   label: "Timeline Scheduler",
-  //   icon: <Calendar size={15} strokeWidth={1.8} />,
-  //   href: "/dashboard/timeline_Schedular",
-  //   badge: 7,
-  // },
+  {
+    label: "Course Pricing",
+    icon: <Calendar size={15} strokeWidth={1.8} />,
+    href: "/admin/dashboard/course-pricing",
+    badge: 7,
+  },
   // {
   //   label: "Documentation",
   //   icon: <FileText size={15} strokeWidth={1.8} />,
